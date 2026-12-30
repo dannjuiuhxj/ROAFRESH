@@ -1,0 +1,23 @@
+name: Compilar DANIELO ROA FRESH
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel 3
+      - if: runner.os == 'macOS'
+        run: |
+          cd build/DanieloRoaFresh_artefacts/Release/VST3
+          codesign --force --deep -s - "DANIELO ROA FRESH.vst3"
+          ditto -c -k --keepParent "DANIELO ROA FRESH.vst3" DanieloRoaFresh-mac.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DanieloRoaFresh-${{ runner.os }}
+          path: ${{ runner.os == 'macOS' && 'build/DanieloRoaFresh_artefacts/Release/VST3/DanieloRoaFresh-mac.zip' || 'build/DanieloRoaFresh_artefacts/Release/VST3' }}
+          if-no-files-found: error
